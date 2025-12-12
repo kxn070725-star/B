@@ -1,0 +1,7 @@
+{
+  "name": "Kinetic Particle Weave",
+  "description": "An interactive particle simulation where hand gestures control the state of an image. Open your hand to scatter particles into a fluid weave; make a fist to reveal the solid reality underneath. Powered by MediaPipe and React.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
