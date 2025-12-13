@@ -46,21 +46,45 @@ interface ParticleCanvasProps {
 }
 
 const MESSAGES = [
-    "心有猛虎，细嗅蔷薇",
-    "Stay Hungry, Stay Foolish",
-    "星河滚烫，你是人间理想",
-    "凡是过往，皆为序章",
-    "Carpe Diem",
-    "万物皆有裂痕，那是光照进来的地方",
-    "热爱可抵岁月漫长",
-    "保持奔跑",
-    "To Infinity and Beyond",
-    "追光的人，终会身披万丈光芒",
-    "未来可期",
-    "不忘初心，方得始终",
-    "你的善良，自有万钧之力",
-    "Make It Happen"
+    "Firm in stance, flowing in action; timely in chance, boundless in traction.",
+    "山止川行，风禾尽起。",
+    "Find joy in the ordinary; Find peace in the fulfilled.",
+    "以如常为喜，以如愿为安。",
+    "May your path be bright and every wish come true; May your heart be calm and your days serene, all the years through.",
+    "熠熠顺意，年年清宁。",
+    "I walk through the wilds, Lush is the wheat.",
+    "我行其野，芃芃其麦。",
+    "Fullness in little things, love at the perfect hour.",
+    "小得盈满，爱逢其时。",
+    "The sun and the moon grace the same firmament, bright and grand, An era of brilliant light and splendid accord reigns over the land.",
+    "日月相望，光明盛吕。",
+    "My heart's lamp borrows no light; It shines on my path, step by step, clear and bright.",
+    "心灯不借他人火，自照乾坤步步明。",
+    "Though the harsh winter approaches, the galaxy of hope will remain eternally bright.",
+    "凛冬将至，星河长明。",
+    "Half the creek shimmers under the bright moon; My pillow’s filled with the cooling breeze.",
+    "半溪明月，一枕清风。",
+    "Diligent by day, watchful by night; No honest effort is wasted.",
+    "朝乾夕惕，功不唐捐。",
+    "The inner light borrows no fire from others; It shines by itself, to walk the world in clarity, step by step.",
+    "A rose, by being itself in full bloom, will draw the sunset sky to bow low in its splendor.",
+    "玫瑰不用长高，晚霞自会俯腰。",
+    "Day after day, tomorrow never comes, My only wish is for your carefree heart.",
+    "明朝明朝待明朝，只愿卿卿意逍遥。",
+    "The bright moon shines directly in; I have a heart above suspicion.",
+    "明月直入，无心可猜。"
 ];
+
+// Defined Cyber/Neon Palette
+const COLOR_PALETTE = [
+    'rgb(0, 200, 255)',   // Cyan/Blue
+    'rgb(60, 130, 255)',  // Deep Blue
+    'rgb(180, 80, 255)',  // Purple
+    'rgb(255, 60, 200)',  // Hot Pink
+    'rgb(255, 140, 220)'  // Light Pink
+];
+
+const getRandomPaletteColor = () => COLOR_PALETTE[Math.floor(Math.random() * COLOR_PALETTE.length)];
 
 const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -190,9 +214,6 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
       let pIndex = 0;
       const maxParticles = particles.length;
 
-      // Helper to brighten color
-      const brighten = (val: number, boost: number) => Math.min(255, Math.floor(val * 1.5 + boost));
-
       // 2. Assign Particles to Text
       textPixels.forEach(tp => {
           if (pIndex < maxParticles) {
@@ -202,11 +223,8 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
               p.tz = 0;
               p.isRain = false; 
               
-              // Brighten the text heavily
-              const br = brighten(p.r, 60);
-              const bg = brighten(p.g, 60);
-              const bb = brighten(p.b, 60);
-              p.targetColor = `rgb(${br}, ${bg}, ${bb})`;
+              // Force Random Palette Color (Blue/Purple/Pink)
+              p.targetColor = getRandomPaletteColor();
               
               pIndex++;
           }
@@ -230,11 +248,8 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
           p.tz = (Math.random() - 0.5) * 10; // Slight depth volume
           p.isRain = false;
           
-          // Line particles also bright
-          const br = brighten(p.r, 40);
-          const bg = brighten(p.g, 40);
-          const bb = brighten(p.b, 40);
-          p.targetColor = `rgba(${br}, ${bg}, ${bb}, 0.9)`;
+          // Line particles also use palette
+          p.targetColor = getRandomPaletteColor();
           
           pIndex++;
       }
@@ -254,7 +269,8 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
           p.rainLimitY = lineYLocal + 50 + Math.random() * (height * 0.6); // Long trails
           p.rainSpeed = 4 + Math.random() * 6; // Faster rain
           
-          p.targetColor = undefined; // Rain uses natural color (will be handled in animate)
+          // Rain uses palette too
+          p.targetColor = getRandomPaletteColor();
           pIndex++;
       }
 
@@ -493,7 +509,8 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
           if (!textModeTriggerRef.current) {
               // Trigger once when entering text mode
               textModeTriggerRef.current = true;
-              currentMessageIndexRef.current = (currentMessageIndexRef.current + 1) % MESSAGES.length;
+              // Randomly select a message from the list
+              currentMessageIndexRef.current = Math.floor(Math.random() * MESSAGES.length);
               calculateTextTargets(MESSAGES[currentMessageIndexRef.current], particlesRef.current, canvas.width, canvas.height);
           }
           // Slow rotation for text
@@ -730,10 +747,8 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
 
         if (isMessage) {
             // Rain Logic: uses original color but slightly brighter/visible
-            ctx.fillStyle = p.isRain 
-                ? `rgba(${p.r}, ${p.g}, ${p.b}, 0.85)` 
-                : `rgba(${p.r}, ${p.g}, ${p.b}, 1)`;
-            
+            // Use targetColor logic mostly, but if fallback needed:
+             ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, 1)`;
             ctx.fillRect(p.x, p.y, 2, 2);
             return;
         }
