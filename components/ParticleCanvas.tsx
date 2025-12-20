@@ -876,14 +876,22 @@ const ParticleCanvas: React.FC<ParticleCanvasProps> = ({ imageSrc }) => {
   return (
     <div ref={containerRef} className="relative w-full h-full bg-slate-900 overflow-hidden rounded-xl shadow-2xl border border-slate-700">
       
-      {/* Hidden Video Element */}
-      <video 
-        ref={videoRef} 
-        className="absolute top-0 right-0 opacity-0 pointer-events-none"
-        autoPlay 
-        playsInline
-        muted
-      />
+      {/* Visible Webcam Preview in Top Right */}
+      <div className={`absolute top-4 right-4 z-40 transition-opacity duration-500 ${cameraActive ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="relative overflow-hidden rounded-lg border-2 border-white/20 shadow-2xl bg-black w-32 sm:w-48 aspect-video">
+              <video 
+                ref={videoRef} 
+                className="w-full h-full object-cover scale-x-[-1]"
+                autoPlay 
+                playsInline
+                muted
+              />
+              <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 bg-black/40 backdrop-blur-md rounded text-[10px] font-bold text-white border border-white/10">
+                  <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  <span>LIVE</span>
+              </div>
+          </div>
+      </div>
 
       {/* Main Canvas */}
       <canvas 
